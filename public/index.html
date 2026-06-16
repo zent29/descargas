@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VideoSnap – Descargador de Videos</title>
-  <meta name="description" content="Descarga videos de TikTok, Instagram y Facebook fácilmente. Pega el link y descarga en segundos." />
+  <meta name="description" content="Descarga videos de TikTok, Instagram y Facebook gratis. Pega el link y descarga en segundos, sin instalar nada." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -27,9 +27,9 @@
         <div class="logo-icon">▶</div>
         <span class="logo-text">VideoSnap</span>
       </div>
-      <div id="ytdlp-status" class="status-badge checking">
+      <div class="status-badge ok">
         <span class="status-dot"></span>
-        <span class="status-label">Verificando...</span>
+        <span class="status-label">Servicio activo</span>
       </div>
     </header>
 
@@ -37,10 +37,11 @@
     <section class="hero">
       <h1 class="hero-title">
         Descarga videos de
-        <span class="gradient-text">TikTok, Instagram</span>
-        y <span class="gradient-text">Facebook</span>
+        <span class="gradient-text">TikTok,</span>
+        <span class="gradient-text gradient-text-2">Instagram</span>
+        y <span class="gradient-text gradient-text-3">Facebook</span>
       </h1>
-      <p class="hero-subtitle">Pega el enlace del video y descárgalo directo a tu PC en segundos</p>
+      <p class="hero-subtitle">Pega el enlace del video y descárgalo directo a tu PC en segundos · sin instalar nada</p>
 
       <!-- Plataformas soportadas -->
       <div class="platforms">
@@ -86,7 +87,7 @@
         <div class="btn-shimmer"></div>
       </button>
 
-      <!-- Info del video (preview) -->
+      <!-- Info del video (preview) – mantenido por compatibilidad con CSS -->
       <div id="video-info" class="video-info hidden">
         <div class="video-thumb-wrapper">
           <img id="video-thumb" src="" alt="Miniatura" class="video-thumb" />
@@ -102,7 +103,7 @@
       <!-- Progreso -->
       <div id="progress-section" class="progress-section hidden">
         <div class="progress-header">
-          <span id="progress-label" class="progress-label">Descargando...</span>
+          <span id="progress-label" class="progress-label">Procesando...</span>
           <span id="progress-percent" class="progress-percent">0%</span>
         </div>
         <div class="progress-bar-track">
@@ -116,11 +117,11 @@
       <div id="success-section" class="success-section hidden">
         <div class="success-icon">✅</div>
         <div class="success-content">
-          <p class="success-title">¡Video descargado!</p>
+          <p class="success-title">¡Descarga iniciada!</p>
           <p id="success-filename" class="success-filename"></p>
         </div>
         <a id="success-link" href="#" class="success-download-btn" download>
-          Abrir archivo
+          Descargar de nuevo
         </a>
       </div>
 
@@ -132,25 +133,10 @@
 
     </div>
 
-    <!-- Alert de yt-dlp no instalado -->
-    <div id="install-alert" class="install-alert hidden">
-      <div class="install-alert-icon">⚙️</div>
-      <div class="install-alert-content">
-        <h3>yt-dlp no está instalado</h3>
-        <p>Para descargar videos necesitas instalar <strong>yt-dlp</strong>. Ejecuta este comando en PowerShell como Administrador:</p>
-        <div class="code-block">
-          <code id="install-cmd">pip install yt-dlp</code>
-          <button class="copy-code-btn" onclick="copyInstallCmd()">Copiar</button>
-        </div>
-        <p class="install-note">También puedes descargar el ejecutable desde <a href="https://github.com/yt-dlp/yt-dlp/releases" target="_blank">GitHub de yt-dlp</a> y colocarlo en esta carpeta.</p>
-      </div>
-    </div>
-
-    <!-- Historial de descargas -->
+    <!-- Historial de descargas (localStorage) -->
     <div id="history-section" class="card history-card hidden">
       <div class="history-header">
-        <h2>📁 Descargas recientes</h2>
-        <button id="open-folder-btn" class="open-folder-btn">Abrir carpeta</button>
+        <h2>🕓 Descargas recientes</h2>
       </div>
       <div id="history-list" class="history-list"></div>
     </div>
@@ -158,7 +144,7 @@
   </div>
 
   <footer class="footer">
-    <p>VideoSnap · Solo para uso personal · Los videos se guardan en <code>downloads/</code></p>
+    <p>VideoSnap · Solo para uso personal · Powered by <a href="https://cobalt.tools" target="_blank" rel="noopener">cobalt.tools</a></p>
   </footer>
 
   <script src="app.js"></script>
