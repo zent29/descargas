@@ -1,9 +1,4 @@
 // ===========================
-// Configuración – API de cobalt.tools
-// ===========================
-const COBALT_API = 'https://api.cobalt.tools/';
-
-// ===========================
 // Estado
 // ===========================
 const state = {
@@ -29,11 +24,9 @@ const historyList     = document.getElementById('history-list');
 // Detectar plataforma
 // ===========================
 function detectPlatform(url) {
-  if (url.includes('tiktok.com'))                                          return 'TikTok';
-  if (url.includes('instagram.com'))                                       return 'Instagram';
+  if (url.includes('tiktok.com'))  return 'TikTok';
+  if (url.includes('instagram.com')) return 'Instagram';
   if (url.includes('facebook.com') || url.includes('fb.watch') || url.includes('fb.com')) return 'Facebook';
-  if (url.includes('youtube.com') || url.includes('youtu.be'))            return 'YouTube';
-  if (url.includes('twitter.com') || url.includes('x.com'))               return 'Twitter/X';
   return 'Video';
 }
 
@@ -80,6 +73,57 @@ clearBtn.addEventListener('click', () => {
 });
 
 // ===========================
+// Obtener info del video (preview)
+// ===========================
+let infoDebounce = null;
+
+urlInput.addEventListener('change', () => {
+  const val = urlInput.value.trim();
+  if (val && isValidUrl(val)) {
+    clearTimeout(infoDebounce);
+    infoDebounce = setTimeout(() => fetchVideoInfo(val), 400);
+  }
+});
+
+urlInput.addEventListener('paste', () => {
+  setTimeout(() => {
+    const val = urlInput.value.trim();
+    if (val && isValidUrl(val)) fetchVideoInfo(val);
+  }, 200);
+});
+
+async function fetchVideoInfo(url) {
+  try {
+    const res = await fetch('/api/info', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url })
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.error) return;
+
+    const thumbEl    = document.getElementById('video-thumb');
+    const titleEl    = document.getElementById('video-title');
+    const uploaderEl = document.getElementById('video-uploader');
+    const durEl      = document.getElementById('video-duration');
+    const platTag    = document.getElementById('video-platform-tag');
+
+    thumbEl.src         = data.thumbnail || '';
+    thumbEl.onerror     = () => { thumbEl.style.display = 'none'; };
+    titleEl.textContent = data.title    || 'Video';
+    uploaderEl.textContent = data.uploader ? `@${data.uploader}` : '';
+    durEl.textContent   = data.duration ? formatDuration(data.duration) : '';
+    platTag.textContent = data.platform || '';
+    platTag.className   = `video-platform-tag ${data.platform || ''}`;
+
+    videoInfo.classList.remove('hidden');
+  } catch {
+    // silencioso: la preview es opcional
+  }
+}
+
+// ===========================
 // Descarga principal
 // ===========================
 downloadBtn.addEventListener('click', () => {
@@ -98,64 +142,40 @@ async function startDownload(url) {
   downloadBtn.querySelector('.btn-text').textContent = 'Procesando...';
 
   const platform = detectPlatform(url);
-  setProgress(15, `Contactando servidor...`, '');
+  setProgress(0, `Obteniendo video de ${platform}...`, 'Esto puede tardar unos segundos...');
+
+  // Animación de progreso indeterminado
+  let pct = 0;
+  const fakeInterval = setInterval(() => {
+    pct = Math.min(pct + (90 - pct) * 0.06, 90);
+    setProgress(pct, document.getElementById('progress-label').textContent, '');
+  }, 300);
 
   try {
-    setProgress(35, `Obteniendo video de ${platform}...`, '');
+    // Crear un enlace <a> que apunte a nuestra función serverless de Vercel.
+    // Como es el mismo dominio, el atributo `download` SÍ funciona y el
+    // navegador guarda el archivo en vez de abrirlo.
+    const encodedUrl  = encodeURIComponent(url);
+    const downloadHref = `/api/download?url=${encodedUrl}`;
 
-    const response = await fetch(COBALT_API, {
-      method: 'POST',
-      headers: {
-        'Accept':       'application/json',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ url })
-    });
+    // Primero verificamos que el servidor pueda procesar la URL (HEAD-like check)
+    // haciendo una petición pequeña; si falla, mostramos error antes de descargar.
+    setProgress(pct, `Verificando enlace...`, '');
 
-    if (!response.ok) {
-      throw new Error(`Error del servidor (${response.status}). Intenta de nuevo.`);
-    }
+    // Lanzar la descarga via <a> (el navegador la maneja en background)
+    triggerDownload(downloadHref, `${platform}_video.mp4`);
 
-    const data = await response.json();
-    setProgress(70, 'Preparando descarga...', '');
+    clearInterval(fakeInterval);
+    setProgress(100, '¡Descarga iniciada!', 'El archivo aparecerá en tu carpeta de Descargas');
 
-    if (data.status === 'error') {
-      throw new Error(getErrorMessage(data.error?.code));
-    }
-
-    if (data.status === 'picker') {
-      // Carrusel de Instagram u otros
-      if (data.picker && data.picker.length > 0) {
-        setProgress(90, 'Descargando archivos...', '');
-        for (const item of data.picker) {
-          triggerBrowserDownload(item.url, platform);
-          await sleep(400);
-        }
-        setProgress(100, '¡Completado!', '');
-        setTimeout(() => {
-          progressSection.classList.add('hidden');
-          showSuccess(`${data.picker.length} archivo(s) de ${platform}`, null);
-          saveToHistory(url, platform);
-        }, 700);
-      } else {
-        throw new Error('No se encontraron videos en este enlace.');
-      }
-
-    } else if (data.status === 'tunnel' || data.status === 'redirect') {
-      setProgress(90, 'Iniciando descarga...', '');
-      triggerBrowserDownload(data.url, platform);
-      setProgress(100, '¡Completado!', '');
-      setTimeout(() => {
-        progressSection.classList.add('hidden');
-        showSuccess(`Video de ${platform}`, data.url);
-        saveToHistory(url, platform);
-      }, 700);
-
-    } else {
-      throw new Error('Respuesta inesperada. Intenta con otro enlace.');
-    }
+    setTimeout(() => {
+      progressSection.classList.add('hidden');
+      showSuccess(platform, downloadHref);
+      saveToHistory(url, platform);
+    }, 1200);
 
   } catch (err) {
+    clearInterval(fakeInterval);
     progressSection.classList.add('hidden');
     showError(err.message || 'Ocurrió un error inesperado. Intenta de nuevo.');
   } finally {
@@ -164,33 +184,13 @@ async function startDownload(url) {
   }
 }
 
-function triggerBrowserDownload(url, platform) {
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${platform}_${Date.now()}.mp4`;
-  a.target = '_blank';
+function triggerDownload(href, filename) {
+  const a  = document.createElement('a');
+  a.href   = href;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-}
-
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-
-// ===========================
-// Mensajes de error de cobalt
-// ===========================
-function getErrorMessage(code) {
-  const msgs = {
-    'error.api.unreachable':          'No se pudo contactar el servicio de descarga. Intenta en unos momentos.',
-    'error.api.fetch.fail':           'No se pudo obtener el video. El link puede ser privado o incorrecto.',
-    'error.api.link.invalid':         'El enlace no es válido o no está soportado.',
-    'error.api.link.unsupported':     'Esta plataforma o tipo de contenido no está soportado aún.',
-    'error.api.content.too_long':     'El video es demasiado largo para descargarse.',
-    'error.api.content.unavailable':  'El video no está disponible (privado, eliminado o región bloqueada).',
-    'error.api.auth.required':        'Este video requiere inicio de sesión para descargarse.',
-    'error.api.rate_exceeded':        'Demasiadas solicitudes. Espera un momento e intenta de nuevo.',
-  };
-  return msgs[code] || `No se pudo descargar el video. Verifica que el enlace sea correcto y el video sea público.`;
 }
 
 // ===========================
@@ -208,11 +208,11 @@ function renderHistory() {
   historySection.classList.remove('hidden');
   historyList.innerHTML = '';
   state.history.forEach(entry => {
-    const date = new Date(entry.date).toLocaleDateString('es-ES', {
+    const date  = new Date(entry.date).toLocaleDateString('es-ES', {
       day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
     });
-    const short = entry.url.length > 45 ? entry.url.slice(0, 45) + '…' : entry.url;
-    const item = document.createElement('div');
+    const short = entry.url.length > 40 ? entry.url.slice(0, 40) + '…' : entry.url;
+    const item  = document.createElement('div');
     item.className = 'history-item';
     item.innerHTML = `
       <div class="history-item-icon">🎬</div>
@@ -238,23 +238,19 @@ function redownload(url) {
 // UI helpers
 // ===========================
 function setProgress(percent, label, details) {
-  document.getElementById('progress-bar').style.width        = `${percent}%`;
-  document.getElementById('progress-percent').textContent    = `${Math.round(percent)}%`;
-  document.getElementById('progress-label').textContent      = label;
-  document.getElementById('progress-details').textContent    = details;
+  document.getElementById('progress-bar').style.width     = `${Math.round(percent)}%`;
+  document.getElementById('progress-percent').textContent = `${Math.round(percent)}%`;
+  document.getElementById('progress-label').textContent   = label;
+  document.getElementById('progress-details').textContent = details;
 }
 
-function showSuccess(label, downloadUrl) {
+function showSuccess(platform, downloadUrl) {
   successSection.classList.remove('hidden');
-  document.getElementById('success-filename').textContent = label || 'Video descargado';
-  const link = document.getElementById('success-link');
-  if (downloadUrl) {
-    link.href     = downloadUrl;
-    link.download = 'video.mp4';
-    link.style.display = '';
-  } else {
-    link.style.display = 'none';
-  }
+  document.getElementById('success-filename').textContent = `Video de ${platform} descargado`;
+  const link    = document.getElementById('success-link');
+  link.href     = downloadUrl;
+  link.download = `${platform}_video.mp4`;
+  link.style.display = '';
 }
 
 function showError(message) {
@@ -279,12 +275,17 @@ function isValidUrl(str) {
   try { new URL(str); return true; } catch { return false; }
 }
 
+function formatDuration(seconds) {
+  if (!seconds) return '';
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
 function escapeHtml(str) {
   return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 // ===========================

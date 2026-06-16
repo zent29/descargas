@@ -1,5 +1,9 @@
 {
   "outputDirectory": "public",
-  "buildCommand": null,
-  "installCommand": null
+  "buildCommand": "mkdir -p api/bin && curl -fsSL https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux -o api/bin/yt-dlp && chmod +x api/bin/yt-dlp && echo 'yt-dlp descargado OK'",
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 10
+    }
+  }
 }
