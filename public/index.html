@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VideoSnap – Descargador de Videos</title>
+  <meta name="description" content="Descarga videos de TikTok, Instagram y Facebook fácilmente. Pega el link y descarga en segundos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Fondo animado -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">▶</div>
+        <span class="logo-text">VideoSnap</span>
+      </div>
+      <div id="ytdlp-status" class="status-badge checking">
+        <span class="status-dot"></span>
+        <span class="status-label">Verificando...</span>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1 class="hero-title">
+        Descarga videos de
+        <span class="gradient-text">TikTok, Instagram</span>
+        y <span class="gradient-text">Facebook</span>
+      </h1>
+      <p class="hero-subtitle">Pega el enlace del video y descárgalo directo a tu PC en segundos</p>
+
+      <!-- Plataformas soportadas -->
+      <div class="platforms">
+        <div class="platform-badge tiktok">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.75a8.27 8.27 0 004.84 1.54V6.82a4.85 4.85 0 01-1.07-.13z"/></svg>
+          TikTok
+        </div>
+        <div class="platform-badge instagram">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          Instagram
+        </div>
+        <div class="platform-badge facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          Facebook
+        </div>
+      </div>
+    </section>
+
+    <!-- Card principal -->
+    <div class="card main-card">
+
+      <!-- Input de URL -->
+      <div class="url-input-wrapper">
+        <div class="url-input-icon">🔗</div>
+        <input
+          type="url"
+          id="url-input"
+          class="url-input"
+          placeholder="Pega aquí el link del video..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="paste-btn" class="paste-btn" title="Pegar del portapapeles">
+          📋
+        </button>
+        <button id="clear-btn" class="clear-btn hidden" title="Limpiar">✕</button>
+      </div>
+
+      <!-- Botón principal -->
+      <button id="download-btn" class="download-btn" disabled>
+        <span class="btn-icon">⬇</span>
+        <span class="btn-text">Descargar Video</span>
+        <div class="btn-shimmer"></div>
+      </button>
+
+      <!-- Info del video (preview) -->
+      <div id="video-info" class="video-info hidden">
+        <div class="video-thumb-wrapper">
+          <img id="video-thumb" src="" alt="Miniatura" class="video-thumb" />
+          <div class="video-duration" id="video-duration"></div>
+        </div>
+        <div class="video-details">
+          <div class="video-platform-tag" id="video-platform-tag"></div>
+          <h3 class="video-title" id="video-title"></h3>
+          <p class="video-uploader" id="video-uploader"></p>
+        </div>
+      </div>
+
+      <!-- Progreso -->
+      <div id="progress-section" class="progress-section hidden">
+        <div class="progress-header">
+          <span id="progress-label" class="progress-label">Descargando...</span>
+          <span id="progress-percent" class="progress-percent">0%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div id="progress-bar" class="progress-bar"></div>
+          <div class="progress-glow"></div>
+        </div>
+        <div id="progress-details" class="progress-details"></div>
+      </div>
+
+      <!-- Resultado de descarga exitosa -->
+      <div id="success-section" class="success-section hidden">
+        <div class="success-icon">✅</div>
+        <div class="success-content">
+          <p class="success-title">¡Video descargado!</p>
+          <p id="success-filename" class="success-filename"></p>
+        </div>
+        <a id="success-link" href="#" class="success-download-btn" download>
+          Abrir archivo
+        </a>
+      </div>
+
+      <!-- Error -->
+      <div id="error-section" class="error-section hidden">
+        <div class="error-icon">⚠️</div>
+        <p id="error-message" class="error-message"></p>
+      </div>
+
+    </div>
+
+    <!-- Alert de yt-dlp no instalado -->
+    <div id="install-alert" class="install-alert hidden">
+      <div class="install-alert-icon">⚙️</div>
+      <div class="install-alert-content">
+        <h3>yt-dlp no está instalado</h3>
+        <p>Para descargar videos necesitas instalar <strong>yt-dlp</strong>. Ejecuta este comando en PowerShell como Administrador:</p>
+        <div class="code-block">
+          <code id="install-cmd">pip install yt-dlp</code>
+          <button class="copy-code-btn" onclick="copyInstallCmd()">Copiar</button>
+        </div>
+        <p class="install-note">También puedes descargar el ejecutable desde <a href="https://github.com/yt-dlp/yt-dlp/releases" target="_blank">GitHub de yt-dlp</a> y colocarlo en esta carpeta.</p>
+      </div>
+    </div>
+
+    <!-- Historial de descargas -->
+    <div id="history-section" class="card history-card hidden">
+      <div class="history-header">
+        <h2>📁 Descargas recientes</h2>
+        <button id="open-folder-btn" class="open-folder-btn">Abrir carpeta</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <p>VideoSnap · Solo para uso personal · Los videos se guardan en <code>downloads/</code></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
